@@ -30,6 +30,25 @@
   h6 {
     font-family: var(--font-heading);
   }
+
+  /* Las palabras muy largas (correos, URLs) se parten en vez de ensanchar la página. */
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  li,
+  a,
+  span {
+    overflow-wrap: break-word;
+
+  }
+
+  /* Las columnas de grid/flex no deben crecer más que la pantalla por su contenido. */
+  .grid > *,
+  .flex > * {
+    min-width: 0;
+  }
 }
 
 @keyframes floatSlow {

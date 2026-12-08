@@ -37,7 +37,7 @@ export function Hero() {
                 <ArrowRight className="h-4 w-4" />
               </a>
               <a
-                href="#catalogo"
+                href="/productos"
                 className="inline-flex items-center justify-center rounded-full border border-white/40 bg-[#0c131f]/40 px-7 py-3.5 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/10"
               >
                 Ver equipos y consumibles
@@ -55,7 +55,7 @@ export function Hero() {
             <p className="mt-0.5 text-xs text-slate-600">Ahorro en insumos de impresión</p>
           </div>
           <div>
-            <p className="font-heading text-2xl font-bold text-[#284069]">&lt; 4 horas</p>
+            <p className="font-heading text-2xl font-bold text-[#284069]">&lt; 2 horas</p>
             <p className="mt-0.5 text-xs text-slate-600">Tiempo de respuesta técnica</p>
           </div>
           <div>
@@ -78,7 +78,7 @@ export function Hero() {
             '•',
             'MONITOREO INTELIGENTE KPAX',
             '•',
-            'RESPUESTA TÉCNICA < 4 HORAS',
+            'RESPUESTA TÉCNICA < 2 HORAS',
             '•',
             'HASTA 40% DE AHORRO',
             '•',
@@ -90,7 +90,7 @@ export function Hero() {
             '•',
             'MONITOREO INTELIGENTE KPAX',
             '•',
-            'RESPUESTA TÉCNICA < 4 HORAS',
+            'RESPUESTA TÉCNICA < 2 HORAS',
             '•',
             'HASTA 40% DE AHORRO',
             '•',

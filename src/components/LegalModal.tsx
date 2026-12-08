@@ -53,7 +53,7 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
                 Oposición) enviando una solicitud al correo{' '}
                 <a
                   href={`mailto:${BRAND.email}`}
-                  className="font-semibold text-[#8ba5d2] underline"
+                  className="font-semibold break-all text-[#8ba5d2] underline"
                 >
                   {BRAND.email}
                 </a>{' '}
@@ -72,7 +72,7 @@ export function LegalModal({ docType, onClose }: LegalModalProps) {
               </p>
               <p>
                 <strong className="text-white">Contacto oficial:</strong> Tel. {BRAND.phoneDisplay}{' '}
-                · WhatsApp {BRAND.whatsappDisplay} · {BRAND.email}
+                · WhatsApp {BRAND.whatsappDisplay} · <span className="break-all">{BRAND.email}</span>
               </p>
               <p>
                 Los precios mostrados en el catálogo Katun Arivia están expresados en pesos

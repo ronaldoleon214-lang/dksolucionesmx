@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, MessageCircle, Minus, Plus, Send, Sparkles, Trash2 } from 'lucide-react';
-import { KATUN_CATALOG, formatMXN } from '../data/catalog';
+import { formatMXN } from '../data/catalog';
+import { findQuoteProduct } from '../data/productLines';
 import { buildWhatsAppUrl } from '../data/siteContent';
 
 interface QuoteSectionProps {
@@ -14,7 +15,7 @@ interface QuoteSectionProps {
 
 const SERVICE_OPTIONS = [
   'Renta de equipos multifuncionales',
-  'Venta de equipos y consumibles Arivia',
+  'Venta de equipos nuevos y seminuevos',
   'Consumibles (tóner, reveladores, fusor)',
   'Mantenimiento y reparación',
   'Programa Soluciones DK + KPAX',
@@ -52,13 +53,13 @@ export function QuoteSection({
   const selectedItems = Object.entries(selectedSkus)
     .filter(([, qty]) => qty > 0)
     .map(([sku, qty]) => {
-      const product = KATUN_CATALOG.find((p) => p.sku === sku);
+      const product = findQuoteProduct(sku);
       return product ? { product, qty } : null;
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
   const estimatedTotal = selectedItems.reduce(
-    (sum, item) => sum + item.product.price * item.qty,
+    (sum, item) => sum + (item.product.price ?? 0) * item.qty,
     0
   );
 
@@ -74,13 +75,17 @@ export function QuoteSection({
     ].filter(Boolean);
 
     if (selectedItems.length > 0) {
-      lines.push('', 'Productos Katun Arivia seleccionados:');
+      lines.push('', 'Productos seleccionados:');
       for (const { product, qty } of selectedItems) {
         lines.push(
-          `- ${qty}x ${product.shortName} (SKU: ${product.sku}) — ${formatMXN(product.price * qty)}`
+          product.price === null
+            ? `- ${qty}x ${product.shortName} — precio por cotizar`
+            : `- ${qty}x ${product.shortName} (SKU: ${product.sku}) — ${formatMXN(product.price * qty)}`
         );
       }
-      lines.push(`Subtotal estimado de catálogo: ${formatMXN(estimatedTotal)} MXN`);
+      if (estimatedTotal > 0) {
+        lines.push(`Subtotal estimado de artículos con precio de lista: ${formatMXN(estimatedTotal)} MXN`);
+      }
     }
 
     if (notes.trim()) {
@@ -208,7 +213,7 @@ export function QuoteSection({
                   <div className="rounded-2xl border border-[#8ba5d2]/40 bg-[#f5f8fc] p-4">
                     <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
                       <h3 className="font-heading text-xs font-bold tracking-wider text-[#284069] uppercase">
-                        Artículos Katun Arivia ({selectedItems.length})
+                        Artículos seleccionados ({selectedItems.length})
                       </h3>
                       <button
                         type="button"
@@ -227,7 +232,9 @@ export function QuoteSection({
                         >
                           <div>
                             <p className="font-semibold text-[#0c131f]">{product.shortName}</p>
-                            <p className="text-xs text-slate-500">SKU: {product.sku}</p>
+                            {product.price !== null && (
+                              <p className="text-xs text-slate-500">SKU: {product.sku}</p>
+                            )}
                           </div>
                           <div className="flex items-center gap-3">
                             <div className="inline-flex items-center rounded-full border border-slate-200 bg-white">
@@ -252,16 +259,18 @@ export function QuoteSection({
                               </button>
                             </div>
                             <span className="min-w-24 text-right font-bold text-[#284069]">
-                              {formatMXN(product.price * qty)}
+                              {product.price === null ? 'Por cotizar' : formatMXN(product.price * qty)}
                             </span>
                           </div>
                         </li>
                       ))}
                     </ul>
                     <div className="mt-2 flex items-center justify-between border-t border-slate-200 pt-3 text-sm font-bold">
-                      <span className="text-slate-600">Subtotal estimado:</span>
+                      <span className="text-slate-600">
+                        {estimatedTotal > 0 ? 'Subtotal estimado (precio de lista):' : 'Subtotal:'}
+                      </span>
                       <span className="text-lg text-[#0c131f]">
-                        {formatMXN(estimatedTotal)} MXN
+                        {estimatedTotal > 0 ? `${formatMXN(estimatedTotal)} MXN` : 'Por cotizar'}
                       </span>
                     </div>
                   </div>

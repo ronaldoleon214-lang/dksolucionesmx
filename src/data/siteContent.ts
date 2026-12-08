@@ -7,8 +7,7 @@ export const BRAND = {
   phoneDisplay: '993 658 1877',
   email: 'ventas.mostrador@dksolucionesmx.com',
   address: 'Pagés Llergo 126 Planta Baja (PB), Col. Centro, C.P. 86000, Villahermosa, Tabasco, México',
-  logoUrl:
-    'https://storage.e.jimdo.com/cdn-cgi/image/quality=85%2Cfit=scale-down%2Cformat=auto%2Ctrim=0;0;0;0%2Cwidth=320%2Cheight=132/image/517499807/6ec5bd76-78b6-4267-9f10-e91f013c6eb7.png',
+  logoUrl: '/empresa/logo-dk.png',
   heroImageUrl:
     'https://storage.e.jimdo.com/cdn-cgi/image/quality=85%2Cfit=scale-down%2Cformat=auto%2Ctrim=0;679;211;640%2Cwidth=1024%2Cheight=609/image/517381037/3ac5563b-b8d7-4cc0-b8c1-9bfc490167c4.png',
   resultsImageUrl:
@@ -35,7 +34,7 @@ export const METRICS = [
     detail: 'Con consumibles compatibles y originales Katun Arivia de alto rendimiento.',
   },
   {
-    value: '< 4 horas',
+    value: '< 2 horas',
     label: 'Respuesta técnica',
     detail: 'Atención remota y presencial sin costo adicional en tu póliza.',
   },
@@ -62,8 +61,9 @@ export const SERVICES = [
       'Olvídate de inversiones iniciales altas o fallas inesperadas. Configuramos un plan a la medida de tu volumen de impresión sin letras chiquitas.',
     bullets: [
       'Planes flexibles según tu volumen mensual',
+      'Renta 100% deducible de impuestos',
       'Consumibles y refacciones incluidos en tu renta',
-      'Soporte remoto y presencial en menos de 4 horas',
+      'Soporte remoto y presencial en menos de 2 horas',
       'Capacitación y seguimiento continuo para tu equipo',
     ],
     cta: 'Cotizar renta de equipos',
@@ -86,7 +86,7 @@ export const SERVICES = [
   },
   {
     id: 'venta',
-    serviceKey: 'Venta de equipos y consumibles Arivia',
+    serviceKey: 'Venta de equipos nuevos y seminuevos',
     badge: 'Catálogo Katun Arivia',
     title: 'Venta de Equipos y Consumibles',
     subtitle: 'Multifuncionales Katun Arivia de alta velocidad y tóner de alto rendimiento.',
@@ -98,8 +98,8 @@ export const SERVICES = [
       'Unidades de revelado y fusor con entrega inmediata',
       'Asesoría para elegir el equipo ideal por volumen',
     ],
-    cta: 'Ver catálogo Arivia',
-    scrollToId: 'catalogo',
+    cta: 'Ver equipos y consumibles',
+    scrollToId: 'equipos',
   },
 ];
 
@@ -120,8 +120,8 @@ export const KPAX_FEATURES = [
       'Preventivo, correctivo, refacciones y calibraciones incluidos para garantizar la continuidad operativa de tu oficina.',
   },
   {
-    title: 'Descuentos exclusivos del 15%',
+    title: 'Precios especiales en consumibles',
     description:
-      'Los miembros activos de Soluciones DK obtienen hasta 15% de descuento en consumibles y tarifas preferenciales en servicios.',
+      'Los miembros activos de Soluciones DK obtienen precios especiales en consumibles y tarifas preferenciales en servicios.',
   },
 ];

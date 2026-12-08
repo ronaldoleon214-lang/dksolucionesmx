@@ -53,7 +53,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
             </li>
             <li className="flex items-center gap-2.5">
               <Mail className="h-4 w-4 shrink-0 text-[#8ba5d2]" />
-              <a href={`mailto:${BRAND.email}`} className="hover:text-white">
+              <a href={`mailto:${BRAND.email}`} className="min-w-0 break-all hover:text-white">
                 {BRAND.email}
               </a>
             </li>
@@ -66,17 +66,17 @@ export function Footer({ onOpenLegal }: FooterProps) {
           </h3>
           <ul className="mt-4 space-y-2.5">
             <li>
-              <a href="#servicios" className="hover:text-white">
+              <a href="/#servicios" className="hover:text-white">
                 Servicios y Renta
               </a>
             </li>
             <li>
-              <a href="#catalogo" className="hover:text-white">
-                Catálogo Katun Arivia
+              <a href="/productos" className="hover:text-white">
+                Equipos y consumibles
               </a>
             </li>
             <li>
-              <a href="#kpax" className="hover:text-white">
+              <a href="/#kpax" className="hover:text-white">
                 Programa Soluciones DK (KPAX)
               </a>
             </li>

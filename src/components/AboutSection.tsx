@@ -1,4 +1,4 @@
-import { ArrowRight, Award, Building2, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Award, Building2, Compass, Heart, MapPin, ShieldCheck, Target } from 'lucide-react';
 import { BRAND } from '../data/siteContent';
 
 export function AboutSection() {
@@ -8,8 +8,8 @@ export function AboutSection() {
         <div className="lg:col-span-5">
           <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-lg">
             <img
-              src="/about-team.jpg"
-              alt="Asesoría especializada y soporte técnico en DK Soluciones"
+              src="/empresa/fachada-dk-mejorada.webp"
+              alt="Fachada de la oficina de DK Soluciones en Villahermosa"
               className="h-80 w-full object-cover object-center sm:h-[400px]"
             />
             <div className="absolute right-4 bottom-4 left-4 rounded-xl bg-[#0c131f]/90 p-4 text-white backdrop-blur-md">
@@ -66,6 +66,60 @@ export function AboutSection() {
               <ArrowRight className="h-4 w-4 text-[#8ba5d2]" />
             </a>
           </div>
+        </div>
+      </div>
+
+      {/* Misión, visión y valores */}
+      <div className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-[#f8fafd] p-6">
+            <Target className="h-6 w-6 text-[#284069]" />
+            <h3 className="mt-3 font-heading text-lg font-bold text-[#0c131f]">Misión</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              En DK, nos comprometemos a ofrecer soluciones de impresión confiables, brindando un excelente servicio y
+              adaptándonos a las necesidades de cada cliente.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-[#f8fafd] p-6">
+            <Compass className="h-6 w-6 text-[#284069]" />
+            <h3 className="mt-3 font-heading text-lg font-bold text-[#0c131f]">Visión</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Ser el líder en soluciones de impresión en el sureste, destacándonos por nuestra innovación, calidad y
+              servicio excepcional, para ayudar a nuestros clientes a alcanzar sus metas de manera eficiente y sostenible.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#0c131f] p-6 text-white">
+            <Heart className="h-6 w-6 text-[#8ba5d2]" />
+            <h3 className="mt-3 font-heading text-lg font-bold">Valores</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {['Pasión', 'Integridad', 'Respeto', 'Colaboración', 'Compromiso', 'Proactividad', 'Empatía'].map((v) => (
+                <li key={v} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#d1dbed]">
+                  {v}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
+          <img
+            src="/empresa/stand-evento-1.webp"
+            alt="Stand de DK Soluciones en un evento empresarial"
+            loading="lazy"
+            className="h-48 w-full rounded-2xl object-cover sm:h-56"
+          />
+          <img
+            src="/empresa/stand-evento-2.webp"
+            alt="Equipos Katun Arivia en exhibición en el stand de DK Soluciones"
+            loading="lazy"
+            className="h-48 w-full rounded-2xl object-cover sm:h-56"
+          />
+          <img
+            src="/empresa/equipo-trabajo.webp"
+            alt="Equipo de trabajo revisando documentos en oficina"
+            loading="lazy"
+            className="col-span-2 h-48 w-full rounded-2xl object-cover sm:h-56 md:col-span-1"
+          />
         </div>
       </div>
     </section>

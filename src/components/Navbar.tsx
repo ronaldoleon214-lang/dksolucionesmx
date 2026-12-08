@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Menu, X, Phone, MessageCircle, ShoppingBag } from 'lucide-react';
-import { BRAND, buildWhatsAppUrl } from '../data/siteContent';
+import { buildWhatsAppUrl } from '../data/siteContent';
 
 interface NavbarProps {
   quoteCount: number;
 }
 
 const NAV_LINKS = [
-  { label: 'Soluciones', href: '#servicios' },
-  { label: 'Equipos y Tóner', href: '#catalogo' },
-  { label: 'Calculadora', href: '#ahorro' },
-  { label: 'KPAX', href: '#kpax' },
-  { label: 'Nosotros', href: '#nosotros' },
+  { label: 'Soluciones', href: '/#servicios' },
+  { label: 'Equipos y tóner', href: '/productos' },
+  { label: 'Calcula tu renta', href: '/#ahorro' },
+  { label: 'KPAX', href: '/#kpax' },
+  { label: 'Nosotros', href: '/#nosotros' },
 ];
 
 export function Navbar({ quoteCount }: NavbarProps) {
@@ -51,17 +51,17 @@ export function Navbar({ quoteCount }: NavbarProps) {
       <div className="border-b border-slate-200">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <a
-            href="#inicio"
-            className="flex items-center gap-3 focus:outline-none"
-            aria-label="DK Soluciones Inicio"
+            href="/"
+            className="flex items-center gap-2 focus:outline-none"
+            aria-label="DK Soluciones, inicio"
           >
             <img
-              src={BRAND.logoUrl}
-              alt="DK Soluciones"
-              className="h-10 w-auto object-contain sm:h-11"
+              src="/empresa/logo-dk-navbar.png"
+              alt="DK"
+              className="h-8 w-auto object-contain sm:h-9"
             />
-            <span className="hidden border-l border-slate-300 pl-3 font-heading text-sm font-bold tracking-tight text-[#0c131f] sm:inline-block">
-              DK SOLUCIONES
+            <span className="font-heading text-lg font-bold tracking-tight text-[#00034b] sm:text-xl">
+              Soluciones
             </span>
           </a>
 
