@@ -147,15 +147,32 @@ const PROOF = [
   { value: '< 2 h', label: 'respuesta técnica' },
 ];
 
-const PAINS = ['Quedarte sin tóner', 'Esperar días al técnico', 'Invertir en equipo', 'Gastos sorpresa'];
+// Problemas y soluciones tomados del brochure 2026 de DK Soluciones.
+const PAINS = [
+  {
+    problem: 'Tiempos muertos',
+    pain: 'Entre buscar técnico, programar la visita y cambiar piezas pasan de 3 a 30 días.',
+    fix: 'Con monitoreo KPAX resolvemos la mayoría de las fallas antes de que ocurran. Si se necesita técnico, llega en menos de 2 horas.',
+  },
+  {
+    problem: 'Costos operativos altos',
+    pain: 'Cuando la impresora falla y es urgente, terminas pagando de más en centros de copiado.',
+    fix: 'La renta es 100% deducible y DK garantiza la continuidad de tu equipo. Uno de los mejores precios del sureste.',
+  },
+  {
+    problem: 'Carga interna',
+    pain: 'Tu personal de TI termina de técnico de impresoras y buscando tóner cuando se agota.',
+    fix: 'Nosotros nos encargamos de todo. Tu equipo vuelve a lo suyo y la impresora deja de ser un problema.',
+  },
+];
 
 const STACK: { icon: ReactNode; title: string; desc: string }[] = [
-  { icon: <PrinterIcon />, title: 'Multifuncional Katun Arivia', desc: 'De 35 a 65 páginas por minuto.' },
-  { icon: <TonerIcon />, title: 'Consumibles y refacciones', desc: 'Tóner y piezas dentro de tu renta.' },
-  { icon: <WrenchIcon />, title: 'Mantenimiento', desc: 'Preventivo y correctivo, sin cargos extra.' },
-  { icon: <MonitorIcon />, title: 'Monitoreo KPAX', desc: 'Te enviamos tóner antes de que se acabe.' },
-  { icon: <ClockIcon />, title: 'Soporte en menos de 2 horas', desc: 'Remoto y presencial, sin costo.' },
-  { icon: <TrainingIcon />, title: 'Capacitación', desc: 'Tu personal listo desde el primer día.' },
+  { icon: <PrinterIcon />, title: 'Equipo de reciente incorporación', desc: 'Alto rendimiento, según tu volumen de trabajo.' },
+  { icon: <TonerIcon />, title: 'Instalación y consumibles', desc: 'Lo dejamos configurado y con tóner listo.' },
+  { icon: <TrainingIcon />, title: 'Capacitación', desc: 'Tu personal aprovecha el equipo al máximo.' },
+  { icon: <WrenchIcon />, title: 'Mantenimiento', desc: 'Preventivo y correctivo para reducir fallas.' },
+  { icon: <MonitorIcon />, title: 'Monitoreo KPAX', desc: 'Detectamos fallas y tóner bajo a distancia.' },
+  { icon: <ClockIcon />, title: 'Seguimiento y soporte', desc: 'Te acompañamos; atención en menos de 2 horas.' },
 ];
 
 const FAQS = [
@@ -164,8 +181,12 @@ const FAQS = [
     a: 'Depende de cuántas hojas imprimes al mes y si necesitas color. Mándanos tu volumen por WhatsApp y te cotizamos.',
   },
   { q: '¿Hay inversión inicial?', a: 'No. Pagas una cuota mensual que ya incluye equipo, consumibles, mantenimiento y soporte.' },
-  { q: '¿Es deducible?', a: 'Sí, la renta es 100% deducible de impuestos.' },
-  { q: '¿Dónde dan servicio?', a: 'En Villahermosa, todo Tabasco y el sureste del país.' },
+  { q: '¿Es deducible?', a: 'Sí, el arrendamiento es un gasto 100% deducible, así que ayuda a reducir tu pago de impuestos.' },
+  {
+    q: 'Ya tengo mis propios equipos, ¿me sirve?',
+    a: 'Sí. Atendemos parques de impresoras propios o en arrendamiento, con mantenimiento, consumibles y monitoreo KPAX.',
+  },
+  { q: '¿Dónde dan servicio?', a: 'Somos de Villahermosa y damos servicio en todo Tabasco y el sureste.' },
 ];
 
 function VideoBlock() {
@@ -253,12 +274,15 @@ export function OfertaPage() {
 
           <div className="grid items-center gap-10 pt-6 pb-14 lg:grid-cols-2 lg:gap-14 lg:pt-10 lg:pb-16">
             <div>
-              <p className="text-xs font-bold tracking-[0.22em] text-[#8ba5d2] uppercase">Renta todo incluido</p>
+              <p className="text-xs font-bold tracking-[0.22em] text-[#8ba5d2] uppercase">
+                Tecnología sin una gran inversión inicial
+              </p>
               <h1 className="mt-3 font-heading text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl">
-                Imprime sin preocuparte por tóner, fallas ni inversiones.
+                Convierte tu impresora de un problema en un activo útil.
               </h1>
               <p className="mt-4 text-base leading-relaxed text-[#c3cfe4] sm:text-lg">
-                Equipo, consumibles, mantenimiento y soporte en una sola cuota mensual.
+                Renta con instalación, mantenimiento, consumibles y monitoreo KPAX. Si algo falla, te atendemos en
+                menos de 2 horas.
               </p>
               <div className="mt-7">
                 <CtaButton />
@@ -277,14 +301,24 @@ export function OfertaPage() {
         </div>
       </section>
 
-      {/* 3. Problema: lo que dejas de cargar */}
-      <section className="border-b border-slate-200 bg-[#f5f7fa]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:gap-8 sm:px-6">
-          <p className="shrink-0 font-heading text-sm font-bold text-[#284069]">Olvídate de:</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {PAINS.map((pain) => (
-              <li key={pain} className="text-sm text-slate-500 line-through decoration-[#d94b4b] decoration-2">
-                {pain}
+      {/* 3. Problema -> solución (contenido del brochure) */}
+      <section className="border-b border-slate-200 bg-[#f5f7fa] py-12 sm:py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
+            ¿Tienes alguno de estos problemas?
+          </h2>
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            {PAINS.map((item) => (
+              <li key={item.problem} className="flex flex-col">
+                <p className="flex items-center gap-2 font-heading text-base font-bold">
+                  <span className="h-2 w-2 rounded-full bg-[#d94b4b]" aria-hidden />
+                  {item.problem}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-500">{item.pain}</p>
+                <p className="mt-4 flex-1 border-l-2 border-[#284069] pl-3 text-sm leading-relaxed text-[#0c131f]">
+                  <span className="font-bold text-[#284069]">Con DK: </span>
+                  {item.fix}
+                </p>
               </li>
             ))}
           </ul>
@@ -296,9 +330,9 @@ export function OfertaPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-              Todo esto en una sola cuota mensual
+              ¿Qué incluye el servicio?
             </h2>
-            <p className="text-sm text-slate-500">Sin inversión inicial · 100% deducible</p>
+            <p className="text-sm text-slate-500">Sin gran inversión inicial · 100% deducible</p>
           </div>
           <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {STACK.map((item) => (
@@ -334,7 +368,10 @@ export function OfertaPage() {
               <p className="mt-1.5 font-heading text-2xl leading-snug font-bold">
                 Si tu equipo falla, te atendemos en menos de 2 horas.
               </p>
-              <p className="mt-2 text-sm text-[#c3cfe4]">Remoto o presencial, sin costo adicional.</p>
+              <p className="mt-2 text-sm text-[#c3cfe4]">
+                Remoto o presencial, sin costo adicional. Permítenos ser el aliado que garantice la continuidad de tu
+                operación.
+              </p>
               <div className="mt-6">
                 <CtaButton label="Cotizar ahora" />
               </div>
