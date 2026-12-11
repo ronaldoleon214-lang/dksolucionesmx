@@ -118,10 +118,15 @@
         setInterval(function () { walk(document, 0); }, 400);
       })();
     </script>
-    <script
-      src="https://widgets.leadconnectorhq.com/loader.js"
-      data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js"
-      data-widget-id="6b073ee829fc2dc00fa5879e"
-    ></script>
+    <script>
+      // El chat no se carga en /oferta: esa landing tiene una sola acción (WhatsApp).
+      if (window.location.pathname.replace(/\/+$/, '') !== '/oferta') {
+        var ghl = document.createElement('script');
+        ghl.src = 'https://widgets.leadconnectorhq.com/loader.js';
+        ghl.setAttribute('data-resources-url', 'https://widgets.leadconnectorhq.com/chat-widget/loader.js');
+        ghl.setAttribute('data-widget-id', '6b073ee829fc2dc00fa5879e');
+        document.body.appendChild(ghl);
+      }
+    </script>
   </body>
 </html>
