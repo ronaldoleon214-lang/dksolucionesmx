@@ -5,9 +5,11 @@ import {
   COLOR_PACKAGES,
   EXCESS_RATES,
   IVA_RATE,
+  MONO_TIERS,
   ZONES,
   monoTierFor,
   zoneFor,
+  type ColorPackage,
   type PackageName,
 } from '../data/rentPricing';
 
@@ -16,14 +18,123 @@ interface RentCalculatorProps {
 }
 
 const OUTSIDE = 'Fuera de Tabasco';
+const MIN_MONO_PAGES = MONO_TIERS[0].min;
+const TYPED_MAX = 999999;
 
 const fmt = (n: number) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 }).format(n);
+const num = (n: number) => n.toLocaleString('es-MX');
+
+/** Costo del paquete de color con los volúmenes del cliente: lo incluido + excedentes. */
+function colorCost(pkg: ColorPackage, bw: number, color: number) {
+  const extraBw = Math.max(0, bw - pkg.monoPages);
+  const extraColor = Math.max(0, color - pkg.colorPages);
+  return {
+    extraBw,
+    extraColor,
+    total:
+      pkg.monoPages * pkg.monoCpc +
+      pkg.colorPages * pkg.colorCpc +
+      extraBw * EXCESS_RATES.mono +
+      extraColor * EXCESS_RATES.color,
+  };
+}
+
+function cheapestColorPackage(bw: number, color: number): ColorPackage {
+  return COLOR_PACKAGES.reduce((best, p) => (colorCost(p, bw, color).total < colorCost(best, bw, color).total ? p : best));
+}
+
+interface VolumeFieldProps {
+  id: string;
+  label: string;
+  unit: string;
+  value: number;
+  onChange: (n: number) => void;
+  min: number;
+  sliderMax: number;
+  step: number;
+}
+
+/** Cantidad que se puede escribir o ajustar con la barra. */
+function VolumeField({ id, label, unit, value, onChange, min, sliderMax, step }: VolumeFieldProps) {
+  // Texto mientras el usuario escribe; null = mostrar el valor formateado.
+  const [draft, setDraft] = useState<string | null>(null);
+  const belowMinimum = draft !== null && Number(draft || 0) < min;
+
+  function handleTyping(text: string) {
+    const digits = text.replace(/\D/g, '').slice(0, 6);
+    setDraft(digits);
+    const n = Number(digits);
+    if (digits !== '' && n >= min) onChange(n);
+  }
+
+  function commit() {
+    if (draft === null) return;
+    onChange(Math.min(Math.max(Number(draft || 0), min), TYPED_MAX));
+    setDraft(null);
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label htmlFor={id} className="text-xs font-bold tracking-wider text-slate-600 uppercase">
+          {label}
+        </label>
+        <div className="flex items-baseline gap-1.5">
+          <input
+            id={id}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={draft ?? num(value)}
+            onFocus={(e) => {
+              setDraft(String(value));
+              const el = e.target;
+              requestAnimationFrame(() => el.select());
+            }}
+            onChange={(e) => handleTyping(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+            }}
+            className={`w-32 rounded-lg border bg-white px-2.5 py-1 text-right font-heading text-2xl font-bold text-[#284069] transition-colors outline-none focus:ring-2 focus:ring-[#284069]/20 ${
+              belowMinimum ? 'border-amber-400' : 'border-slate-300 hover:border-[#284069] focus:border-[#284069]'
+            }`}
+          />
+          <span className="w-10 text-sm font-medium text-slate-500">{unit}</span>
+        </div>
+      </div>
+      {belowMinimum && (
+        <p className="mt-1 text-right text-[11px] text-amber-600">El mínimo es de {num(min)} impresiones.</p>
+      )}
+      <input
+        type="range"
+        aria-label={label}
+        min={min}
+        max={sliderMax}
+        step={step}
+        value={Math.min(value, sliderMax)}
+        onChange={(e) => {
+          setDraft(null);
+          onChange(Number(e.target.value));
+        }}
+        className="mt-2 h-2 w-full cursor-pointer accent-[#284069]"
+      />
+    </div>
+  );
+}
+
+const cardClass = (active: boolean) =>
+  `rounded-xl border transition-colors ${
+    active ? 'border-[#284069] bg-[#284069]/5 ring-1 ring-[#284069]' : 'border-slate-200 hover:border-[#8ba5d2]'
+  }`;
 
 export function RentCalculator({ onSelectPlan }: RentCalculatorProps) {
   const [mode, setMode] = useState<'mono' | 'color'>('mono');
-  const [monoPages, setMonoPages] = useState(5000);
+  const [monoPages, setMonoPages] = useState(MIN_MONO_PAGES);
   const [colorPkg, setColorPkg] = useState<PackageName>('Básico');
+  const [colorBw, setColorBw] = useState(COLOR_PACKAGES[0].monoPages);
+  const [colorPages, setColorPages] = useState(COLOR_PACKAGES[0].colorPages);
   const [municipality, setMunicipality] = useState('Centro');
 
   const zone = zoneFor(municipality);
@@ -38,21 +149,31 @@ export function RentCalculator({ onSelectPlan }: RentCalculatorProps) {
     packageLabel = `${tier.name} monocromático`;
     format = tier.format;
     lines.push({
-      label: `${monoPages.toLocaleString('es-MX')} impresiones B/N × ${fmt(tier.cpc)}`,
+      label: `${num(monoPages)} impresiones B/N × ${fmt(tier.cpc)}`,
       amount: monoPages * tier.cpc,
     });
   } else {
     const pkg = COLOR_PACKAGES.find((p) => p.name === colorPkg) ?? COLOR_PACKAGES[0];
+    const { extraBw, extraColor } = colorCost(pkg, colorBw, colorPages);
     packageLabel = `${pkg.name} color`;
     format = 'A3';
     lines.push({
-      label: `${pkg.monoPages.toLocaleString('es-MX')} impresiones B/N × ${fmt(pkg.monoCpc)}`,
+      label: `${num(pkg.monoPages)} impresiones B/N × ${fmt(pkg.monoCpc)}`,
       amount: pkg.monoPages * pkg.monoCpc,
     });
     lines.push({
-      label: `${pkg.colorPages.toLocaleString('es-MX')} impresiones color × ${fmt(pkg.colorCpc)}`,
+      label: `${num(pkg.colorPages)} impresiones color × ${fmt(pkg.colorCpc)}`,
       amount: pkg.colorPages * pkg.colorCpc,
     });
+    if (extraBw > 0) {
+      lines.push({ label: `Excedente ${num(extraBw)} B/N × ${fmt(EXCESS_RATES.mono)}`, amount: extraBw * EXCESS_RATES.mono });
+    }
+    if (extraColor > 0) {
+      lines.push({
+        label: `Excedente ${num(extraColor)} color × ${fmt(EXCESS_RATES.color)}`,
+        amount: extraColor * EXCESS_RATES.color,
+      });
+    }
   }
   if (zone) {
     lines.push({ label: `Cargo por zona ${zone.zone} (${municipality})`, amount: zoneCharge });
@@ -62,14 +183,18 @@ export function RentCalculator({ onSelectPlan }: RentCalculatorProps) {
   const iva = subtotal * IVA_RATE;
   const total = subtotal + iva;
 
+  // Al cambiar volúmenes de color se elige el paquete más barato para ese uso.
+  function updateColorVolumes(bw: number, color: number) {
+    setColorBw(bw);
+    setColorPages(color);
+    setColorPkg(cheapestColorPackage(bw, color).name);
+  }
+
   function handleQuote() {
     const volume =
       mode === 'mono'
-        ? `${monoPages.toLocaleString('es-MX')} impresiones B/N al mes`
-        : (() => {
-            const p = COLOR_PACKAGES.find((x) => x.name === colorPkg)!;
-            return `${p.monoPages.toLocaleString('es-MX')} B/N + ${p.colorPages.toLocaleString('es-MX')} color al mes`;
-          })();
+        ? `${num(monoPages)} impresiones B/N al mes`
+        : `${num(colorBw)} B/N + ${num(colorPages)} color al mes`;
     onSelectPlan(
       'Renta de equipos multifuncionales',
       `Paquete ${packageLabel} (${volume}, equipo ${format}). Ubicación: ${municipality}.` +
@@ -120,69 +245,81 @@ export function RentCalculator({ onSelectPlan }: RentCalculatorProps) {
 
             {mode === 'mono' ? (
               <div className="mt-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <label htmlFor="rent-pages" className="text-xs font-bold tracking-wider text-slate-600 uppercase">
-                    Impresiones al mes
-                  </label>
-                  <p className="font-heading text-2xl font-bold text-[#284069]">
-                    {monoPages.toLocaleString('es-MX')}{' '}
-                    <span className="text-sm font-medium text-slate-500">B/N</span>
-                  </p>
-                </div>
-                <input
+                <VolumeField
                   id="rent-pages"
-                  type="range"
-                  min={5000}
-                  max={30000}
-                  step={500}
+                  label="Impresiones al mes"
+                  unit="B/N"
                   value={monoPages}
-                  onChange={(e) => setMonoPages(Number(e.target.value))}
-                  className="mt-3 h-2 w-full cursor-pointer accent-[#284069]"
+                  onChange={setMonoPages}
+                  min={MIN_MONO_PAGES}
+                  sliderMax={30000}
+                  step={500}
                 />
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px]">
-                  {[
-                    ['Básico', '5,000 – 7,999', '$0.27'],
-                    ['Empresarial', '8,000 – 9,999', '$0.25'],
-                    ['Plus', '10,000 o más', '$0.23'],
-                  ].map(([name, range, cpc]) => {
-                    const active = monoTierFor(monoPages).name === name;
+                  {MONO_TIERS.map((tier) => {
+                    const active = monoTierFor(monoPages).name === tier.name;
                     return (
-                      <div
-                        key={name}
-                        className={`rounded-xl border px-2 py-2 ${
-                          active ? 'border-[#284069] bg-[#284069]/5' : 'border-slate-200'
-                        }`}
+                      <button
+                        key={tier.name}
+                        type="button"
+                        onClick={() => setMonoPages(tier.min)}
+                        aria-pressed={active}
+                        className={`${cardClass(active)} px-2 py-2 text-center text-[11px]`}
                       >
-                        <p className="font-bold text-[#0c131f]">{name}</p>
-                        <p className="text-slate-500">{range}</p>
-                        <p className="font-semibold text-[#284069]">{cpc} por copia</p>
-                      </div>
+                        <p className="font-bold text-[#0c131f]">{tier.name}</p>
+                        <p className="text-slate-500">
+                          {tier.max === null ? `${num(tier.min)} o más` : `${num(tier.min)} – ${num(tier.max)}`}
+                        </p>
+                        <p className="font-semibold text-[#284069]">{fmt(tier.cpc)} por copia</p>
+                      </button>
                     );
                   })}
                 </div>
               </div>
             ) : (
               <div className="mt-5">
-                <p className="text-xs font-bold tracking-wider text-slate-600 uppercase">Elige tu paquete</p>
+                <div className="space-y-4">
+                  <VolumeField
+                    id="rent-color-bw"
+                    label="Impresiones B/N al mes"
+                    unit="B/N"
+                    value={colorBw}
+                    onChange={(n) => updateColorVolumes(n, colorPages)}
+                    min={0}
+                    sliderMax={30000}
+                    step={500}
+                  />
+                  <VolumeField
+                    id="rent-color-color"
+                    label="Impresiones a color al mes"
+                    unit="color"
+                    value={colorPages}
+                    onChange={(n) => updateColorVolumes(colorBw, n)}
+                    min={0}
+                    sliderMax={10000}
+                    step={100}
+                  />
+                </div>
+                <p className="mt-4 text-xs font-bold tracking-wider text-slate-600 uppercase">Paquete</p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-3">
                   {COLOR_PACKAGES.map((p) => (
                     <button
                       key={p.name}
                       type="button"
-                      onClick={() => setColorPkg(p.name)}
+                      onClick={() => {
+                        setColorPkg(p.name);
+                        setColorBw(p.monoPages);
+                        setColorPages(p.colorPages);
+                      }}
                       aria-pressed={colorPkg === p.name}
-                      className={`rounded-xl border p-3 text-left text-xs transition-colors ${
-                        colorPkg === p.name
-                          ? 'border-[#284069] bg-[#284069]/5'
-                          : 'border-slate-200 hover:border-[#8ba5d2]'
-                      }`}
+                      className={`${cardClass(colorPkg === p.name)} p-3 text-left text-xs`}
                     >
                       <p className="font-heading text-sm font-bold text-[#0c131f]">{p.name}</p>
                       <p className="mt-1 text-slate-600">
-                        {p.monoPages.toLocaleString('es-MX')} B/N · {fmt(p.monoCpc)}
+                        {num(p.monoPages)} B/N · {fmt(p.monoCpc)}
                       </p>
                       <p className="text-slate-600">
-                        {p.colorPages.toLocaleString('es-MX')} color · {fmt(p.colorCpc)}
+                        {num(p.colorPages)} color · {fmt(p.colorCpc)}
                       </p>
                     </button>
                   ))}
