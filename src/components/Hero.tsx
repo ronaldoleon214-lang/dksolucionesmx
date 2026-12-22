@@ -5,15 +5,18 @@ export function Hero() {
     <section id="inicio" className="relative bg-[#f5f7fa] pb-4">
       {/* Full-Bleed Widescreen Corporate Banner */}
       <div className="relative min-h-[450px] overflow-hidden bg-[#0c131f] text-white lg:min-h-[490px]">
-        <img
-          src="/hero-mfp.jpg"
-          alt="Equipo multifuncional empresarial Katun Arivia en oficina corporativa"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0c131f]/95 via-[#0c131f]/75 to-[#0c131f]/20"
-        />
+        {/* La foto mide 755px de ancho: en escritorio ocupa solo la derecha para no verse borrosa */}
+        <div className="absolute inset-y-0 right-0 w-full lg:w-[62%]">
+          <img
+            src="/hero-katun.webp"
+            alt="Multifuncional Katun Arivia en una oficina corporativa"
+            className="h-full w-full object-cover object-[68%_100%] lg:object-[50%_88%]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#0c131f]/75 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#0c131f] lg:via-[#0c131f]/35 lg:to-transparent"
+          />
+        </div>
 
         <div className="relative mx-auto flex min-h-[500px] max-w-7xl items-center px-4 pt-14 pb-20 sm:px-6 lg:min-h-[540px] lg:px-8">
           <div className="max-w-2xl">
